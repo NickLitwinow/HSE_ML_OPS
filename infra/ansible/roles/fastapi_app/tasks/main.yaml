@@ -1,0 +1,47 @@
+- name: Ensure /opt/my_app/data directory exists
+  ansible.builtin.file:
+    path: /home/tabularasa/ansible_exps
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Copy Dockerfile
+  ansible.builtin.copy:
+    src: ./roles/fastapi_app/files/app/Dockerfile
+    dest: /home/tabularasa/ansible_exps/Dockerfile
+    owner: root
+    group: root
+
+- name: Copy requirements
+  ansible.builtin.copy:
+    src: ./roles/fastapi_app/files/app/requirements.txt
+    dest: /home/tabularasa/ansible_exps/requirements.txt
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Copy src
+  ansible.builtin.copy:
+    src: ./roles/fastapi_app/files/app/main.py
+    dest: /home/tabularasa/ansible_exps/main.py
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Build using docker command
+  command: |
+    docker build -t python_work:latest . --pull
+  args:
+    chdir: /home/tabularasa/ansible_exps
+  register: build_result
+
+- name: Display build result
+  debug:
+    msg: "Build output: {{ build_result.stdout_lines }}"
+
+- name: Run Docker container
+  command: |
+    docker run -p 8000:8000 -d python_work:latest
+  args:
+    chdir: /home/tabularasa/ansible_exps

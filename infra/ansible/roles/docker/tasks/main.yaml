@@ -1,0 +1,55 @@
+- name: Remove existing Docker repositories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/docker.list
+    - /etc/apt/sources.list.d/docker.list.save
+    - /etc/apt/sources.list.d/docker
+    - /etc/apt/sources.list.d/docker.save
+
+- name: Remove conflicting GPG keys
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/keyrings/docker.asc
+    - /etc/apt/keyrings/docker.gpg
+    - /etc/apt/trusted.gpg.d/docker.gpg
+    - /etc/apt/trusted.gpg.d/docker.asc
+    - /usr/share/keyrings/docker-archive-keyring.gpg
+
+# - name: Update apt cache
+#   ansible.builtin.apt:
+#     update_cache: true
+#     cache_valid_time: 3600
+#   retries: 10
+#   delay: 10
+
+- name: Install required packages
+  ansible.builtin.apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+      - docker.io
+      - python3-debian
+    state: present
+
+- name: Add users to docker group
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: docker
+    append: true
+  loop: "{{ docker_users }}"
+
+- name: Verify Docker installation
+  ansible.builtin.shell:
+    cmd: docker --version
+  register: docker_version_result
+
+- name: Display Docker version
+  ansible.builtin.debug:
+    msg: "Docker installed successfully: {{ docker_version_result.stdout }}"

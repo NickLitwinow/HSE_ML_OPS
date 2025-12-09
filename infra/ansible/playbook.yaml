@@ -1,0 +1,19 @@
+- name: Docker
+  hosts: hosts
+  become: yes
+  vars:
+    ANSIBLE_INJECT_FACTS_AS_VARS: false
+    docker_users: ['tabularasa']
+  tasks:
+  - name: Congratulations!
+    debug:
+      msg:
+        - "RPI is ready"
+
+  - name: Include docker tasks
+    include_role:
+      name: docker
+
+  - name: Include FastAPI app tasks
+    include_role:
+      name: fastapi_app
