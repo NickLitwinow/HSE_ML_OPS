@@ -1,0 +1,57 @@
+# Игнорируемые файлы для Docker
+# Git
+.git
+.gitignore
+
+# Python кэш
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+
+# Виртуальные окружения
+venv/
+.venv/
+env/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Тесты и документация
+tests/
+docs/
+*.md
+!README.md
+
+# Логи и временные файлы
+*.log
+*.tmp
+.coverage
+htmlcov/
+
+# Jupyter Notebooks
+notebooks/
+*.ipynb
+
+# DVC
+.dvc/
+*.dvc
+
+# MLflow
+mlruns/
+
+# Terraform
+infra/
+*.tfstate*
+.terraform/
+
+# Артефакты сборки
+dist/
+build/
